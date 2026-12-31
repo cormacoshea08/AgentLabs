@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151e">
+<title>Agent Forge — Valorant Draft Lab</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="agents.js"></script>
+<script defer src="app.js"></script>
+<script defer src="builder.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#" aria-label="Agent Forge home" id="home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M3 5 23 15 44 5 34 22 24 29 14 22Z" fill="currentColor"/><path d="m15 26 9 6 9-6-9 18Z" fill="currentColor"/></svg>
+      <span>AGENT<span class="brand-accent">FORGE</span><small>VALORANT DRAFT LAB</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <button class="nav-active" id="lab-nav" aria-current="page">Draft</button>
+      <button id="builder-nav">Custom Builder</button>
+      <button id="library-nav">Build Library</button>
+      <button id="help-nav">How to play</button>
+    </nav>
+    <button class="sound" id="sound" aria-pressed="false" aria-label="Turn sound on"></button>
+  </div>
+</header>
+<main class="shell" id="draft-page">
+  <div class="page-meta"><span><i></i> INTERACTIVE DRAFT</span><span class="meta-right">LAB / 001</span></div>
+  <section class="hero" id="hero" aria-label="Agent draft">
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-grid"></div><div class="art-rings"></div>
+      <div class="art-word" id="art-word">JETT</div>
+      <img id="hero-portrait" alt="">
+      <div class="art-shade"></div>
+      <div class="art-index"><span class="cross">+</span> AGENT ARCHIVE <b> / 01</b></div>
+      <div class="art-caption"><span class="caption-line"></span><span><small>FEATURED AGENT</small><strong id="art-name">JETT</strong></span></div>
+    </div>
+    <div class="hero-content" id="hero-content"></div>
+    <span class="corner corner-tl"></span><span class="corner corner-br"></span>
+  </section>
+  <section class="choices" id="choices" hidden aria-labelledby="choices-title">
+    <div class="section-heading choice-heading">
+      <div><div class="eyebrow"><span class="tiny-bars">///</span> RANDOM PICKS</div><h2 id="choices-title">Choose one</h2></div>
+      <div class="reroll-status"><div class="reroll-count" id="reroll-count"></div><button class="secondary" id="reroll">Reroll choices ↻</button></div>
+    </div>
+    <div class="choice-grid" id="choice-grid"></div>
+  </section>
+  <section class="loadout" aria-labelledby="loadout-title">
+    <div class="section-heading">
+      <div><div class="eyebrow"><span class="tiny-bars">///</span> DRAFT BOARD</div><h2 id="loadout-title">Your loadout</h2></div>
+      <div class="progress-label"><span id="progress-text">0 / 5 LOCKED</span><div class="progress-track" id="progress-track"></div></div>
+    </div>
+    <div class="slots" id="slots"></div>
+  </section>
+  <section class="rules-strip" aria-label="Draft rules">
+    <div class="rules-title"><span class="rules-icon" id="rules-icon"></span><span>Draft rules</span></div>
+    <div class="rule"><b>01</b><span>Choose a body</span></div>
+    <div class="rule"><b>02</b><span>Roll signature, 2, 3 + ult</span></div>
+    <div class="rule"><b>03</b><span>Reveal your tiers</span></div>
+  </section>
+  <footer><span>AGENTFORGE <b> / </b> DRAFT LAB</span><span>Fan-made project · Data &amp; artwork via <a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Valorant-API</a></span></footer>
+</main>
+<main class="shell" id="builder-page" hidden>
+  <div class="page-meta"><span><i></i> CUSTOM BUILD</span><span class="meta-right">BUILDER / 002</span></div>
+  <section class="builder-intro">
+    <div class="eyebrow"><span class="tiny-bars">///</span> CUSTOM BUILDER</div>
+    <h1>Forge your <em>agent.</em></h1>
+    <p>Pick any agent body and assemble your own ability set from the full list.</p>
+    <label class="build-name-label" for="build-name">Build name</label>
+    <input id="build-name" maxlength="48" placeholder="Name your custom agent" autocomplete="off">
+  </section>
+  <section class="builder-loadout">
+    <div class="section-heading"><div><div class="eyebrow"><span class="tiny-bars">///</span> YOUR BUILD</div><h2>Loadout</h2></div>
+      <div class="builder-actions"><button class="secondary" id="clear-build">Clear</button><button class="secondary" id="save-custom" disabled>Save to library</button><button class="secondary" id="share-custom" disabled>Share</button><button class="secondary" id="copy-custom" disabled>Copy build</button></div>
+    </div>
+    <div class="builder-slots" id="builder-slots"></div>
+    <p class="builder-status" id="builder-status" role="status"></p>
+  </section>
+  <section class="builder-library" id="builder-library">
+    <div class="section-heading"><div><div class="eyebrow"><span class="tiny-bars">///</span> LIBRARY</div><h2 id="library-title">Choose an agent body</h2></div><span id="library-count" class="library-count"></span></div>
+    <div class="library-filters">
+      <label>Search <input id="library-search" type="search" placeholder="Search names or abilities…"></label>
+      <label id="agent-filter-label">Source agent <select id="agent-filter"><option value="">All agents</option></select></label>
+    </div>
+    <div class="library-grid" id="library-grid"></div>
+  </section>
+  <footer><span>AGENTFORGE <b> / </b> CUSTOM BUILDER</span><span>Fan-made project · Data &amp; artwork via <a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Valorant-API</a></span></footer>
+</main>
+<main class="shell" id="library-page" hidden>
+  <div class="page-meta"><span><i></i> SAVED BUILDS</span><span class="meta-right">LIBRARY / 003</span></div>
+  <section class="builder-intro">
+    <div class="eyebrow"><span class="tiny-bars">///</span> BUILD LIBRARY</div>
+    <h1>Your <em>agents.</em></h1>
+    <p>Save your builds, reopen them in Custom Builder, or share them with friends.</p>
+  </section>
+  <section class="builder-loadout">
+    <div class="section-heading"><div><div class="eyebrow"><span class="tiny-bars">///</span> IMPORT</div><h2>Open a shared build</h2></div></div>
+    <div class="import-row"><input id="import-code" aria-label="Share code or link" placeholder="Paste a share code or link"><button class="secondary" id="import-build">Preview build</button></div>
+    <p id="import-status" class="builder-status" role="status"></p>
+    <div id="import-preview" hidden></div>
+  </section>
+  <section class="builder-library">
+    <div class="section-heading"><div><div class="eyebrow"><span class="tiny-bars">///</span> COLLECTION</div><h2>Saved builds</h2></div><span class="library-count" id="saved-count"></span></div>
+    <p class="builder-status">Builds are saved in this browser.</p>
+    <div class="saved-grid" id="saved-grid"></div>
+    <p class="builder-status" id="library-status" role="status"></p>
+  </section>
+  <footer><span>AGENTFORGE <b> / </b> BUILD LIBRARY</span><span>Fan-made project · Data &amp; artwork via <a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Valorant-API</a></span></footer>
+</main>
+<dialog id="share-dialog">
+  <div class="dialog-top"><span class="eyebrow"><span class="tiny-bars">///</span> SHARE BUILD</span><button class="close" id="close-share" aria-label="Close sharing">×</button></div>
+  <h2 id="share-title">Share build</h2>
+  <p id="share-note"></p>
+  <label class="build-name-label" for="share-value">Share code or link</label>
+  <textarea id="share-value" readonly rows="4"></textarea>
+  <button class="primary" id="copy-share">Copy</button>
+  <p class="builder-status" id="share-status" role="status"></p>
+</dialog>
+<dialog id="help-dialog">
+  <div class="dialog-top"><span class="eyebrow"><span class="tiny-bars">///</span> FIELD GUIDE</span><button class="close" id="close-help" aria-label="Close guide">×</button></div>
+  <h2>How to play</h2>
+  <p>In Draft, choose between two bodies, then roll each ability and the ultimate. In Custom Builder, select any body and abilities directly.</p>
+  <ol class="guide-list">
+    <li><b>Choose a body.</b> Your agent determines the look and role of your build.</li>
+    <li><b>Draft your signature ability, Ability 2 and Ability 3.</b> Roll one ability per slot. Lock it or reroll. You have three rerolls shared across the whole draft. Rerolling the body replaces both choices.</li>
+    <li><b>Spin the ultimate last.</b> Read its in-game description, then lock it or reroll. Its tier counts double.</li>
+  </ol>
+  <div class="tier-key"><span class="tier s">S · 5</span><span class="tier a">A · 4</span><span class="tier b">B · 3</span><span class="tier c">C · 2</span><span class="tier d">D · 1</span></div>
+  <p class="guide-note">Final grades use 25 possible points. S starts at 22, A at 18, B at 14 and C at 10. Tiers are randomized and revealed when you choose. Your ultimate counts double.</p>
+  <button class="primary" id="help-done">Got it <span>→</span></button>
+</dialog>
+</body>
+</html>
