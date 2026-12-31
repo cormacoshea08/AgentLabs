@@ -18,6 +18,44 @@
   let state, soundOn=true, audio, rollingTimer, tickNoise;
   try{soundOn=localStorage.getItem('agentforge-sound')!=='off'}catch(e){}
   const featured=agents.find(a=>a.name==='Jett')||agents[0];
+  let showcaseAgent=featured, showcaseVersion=0, showcaseFinish;
+  function stopShowcaseTransition(){
+    showcaseVersion++;
+    clearTimeout(showcaseFinish);
+    el('hero-portrait-next').classList.remove('is-visible');
+    document.querySelector('.hero-art').classList.remove('showcase-change');
+  }
+  function setShowcaseLabels(agent){
+    el('art-word').textContent=agent.name.toUpperCase();
+    el('art-name').textContent=agent.name.toUpperCase();
+  }
+  function rotateShowcase(){
+    if(!state||state.mode!=='intro'||el('draft-page').hidden||document.hidden||
+       matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const candidates=agents.filter(a=>a.id!==showcaseAgent.id);
+    if(!candidates.length)return;
+    const next=random(candidates),version=++showcaseVersion;
+    const preload=new Image();
+    preload.onload=()=>{
+      if(version!==showcaseVersion||state.mode!=='intro'||el('draft-page').hidden)return;
+      const overlay=el('hero-portrait-next'),art=document.querySelector('.hero-art');
+      overlay.src=next.portrait;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(version!==showcaseVersion||state.mode!=='intro')return;
+        art.classList.add('showcase-change');
+        overlay.classList.add('is-visible');
+        setShowcaseLabels(next);
+        showcaseFinish=setTimeout(()=>{
+          if(version!==showcaseVersion)return;
+          el('hero-portrait').src=next.portrait;
+          showcaseAgent=next;
+          overlay.classList.remove('is-visible');
+          art.classList.remove('showcase-change');
+        },750);
+      }));
+    };
+    preload.src=next.portrait;
+  }
   function reset(){
     clearTimeout(rollingTimer);
     state={mode:'intro',picks:[],options:[],rerolls:3};
@@ -152,9 +190,24 @@
     return '<article class="slot '+(pick?'locked':active?'current':'')+'"><div class="slot-top"><span class="slot-number">0'+(i+1)+'</span><span class="slot-tag">'+(pick?'LOCKED':active?'NEXT':i===4?'×2':'SLOT')+'</span></div><div class="slot-icon '+(item&&!item.agent?'body-icon':'')+'">'+art+'</div><div><div class="slot-name">'+esc(item?.name||stages[i])+'</div><div class="slot-sub">'+esc(item?(item.agent?item.agent.name:item.role):i===0?'Character frame':i===4?'Double points':'Hidden tier')+'</div>'+(pick?.tier?'<div style="margin-top:7px">'+badge(pick.tier)+'</div>':'')+'</div></article>';
   }
   function button(label){return '<button class="primary" id="action">'+label+' <span aria-hidden="true">→</span></button>'}
+  let shownHeroAbilities='';
+  function renderHeroAbilities(){
+    const tray=el('hero-ability-icons');
+    const abilities=state.picks.slice(1).map(p=>p.item);
+    const signature=abilities.map(a=>a.icon).join('|');
+    if(signature===shownHeroAbilities)return;
+    shownHeroAbilities=signature;
+    tray.hidden=!abilities.length;
+    tray.innerHTML=abilities.map((a,i)=>
+      '<span class="hero-ability-icon" style="--icon-order:'+i+'"><img src="'+esc(a.icon)+'" alt=""></span>'
+    ).join('');
+  }
   function render(){
+    stopShowcaseTransition();
     const n=state.picks.length,body=state.picks[0]?.item||featured;
     el('hero').classList.toggle('drafting',state.mode!=='intro');
+    showcaseAgent=body;
+    renderHeroAbilities();
     el('hero-portrait').src=body.portrait;
     el('art-word').textContent=body.name.toUpperCase();el('art-name').textContent=body.name.toUpperCase();
     document.querySelector('.art-caption small').textContent=n?'AGENT BODY':'FEATURED AGENT';
@@ -208,4 +261,5 @@
   ['close-help','help-done'].forEach(id=>el(id).addEventListener('click',()=>dialog.close()));
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
   reset();
+  setInterval(rotateShowcase,4000);
 })();

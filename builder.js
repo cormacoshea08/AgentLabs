@@ -199,9 +199,9 @@
     shareDraft(items){shareBuild(validate({name:items[0].name,picks:items.map(key)}))}
   };
   function showPage(page,updateHash=true){
-    ['draft','builder','library'].forEach(p=>el(p+'-page').hidden=page!==p);
-    ['lab-nav','builder-nav','library-nav'].forEach((id,i)=>{
-      const current=page===['draft','builder','library'][i];
+    ['draft','builder','library','abilities'].forEach(p=>el(p+'-page').hidden=page!==p);
+    ['lab-nav','builder-nav','library-nav','abilities-nav'].forEach((id,i)=>{
+      const current=page===['draft','builder','library','abilities'][i];
       el(id).classList.toggle('nav-active',current);
       if(current)el(id).setAttribute('aria-current','page');else el(id).removeAttribute('aria-current');
     });
@@ -217,11 +217,12 @@
       const build=decode(code);
       showPage('library',false);showPreview(build);
       el('import-status').textContent=build?'Shared build ready to preview.':'That share link is invalid.';
-    }else showPage(hash==='#builder'?'builder':hash==='#library'?'library':'draft',false);
+    }else showPage(hash==='#builder'?'builder':hash==='#library'?'library':hash==='#abilities'?'abilities':'draft',false);
   }
   el('lab-nav').addEventListener('click',()=>showPage('draft'));
   el('builder-nav').addEventListener('click',()=>showPage('builder'));
   el('library-nav').addEventListener('click',()=>showPage('library'));
+  el('abilities-nav').addEventListener('click',()=>showPage('abilities'));
   el('home').addEventListener('click',e=>{e.preventDefault();showPage('draft')});
   window.addEventListener('popstate',route);
   window.addEventListener('hashchange',route);
